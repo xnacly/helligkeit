@@ -12,10 +12,6 @@ pub struct Cli {
     #[command(subcommand)]
     pub command: Option<Action>,
 
-    /// disable stdout/stderr writes
-    #[arg(short, long, global = true)]
-    pub silent: bool,
-
     #[arg(short, long, global = true)]
     pub verbose: bool,
 }

@@ -28,13 +28,19 @@ impl<'h> Helligkeit<'h> {
         };
 
         let backlights = helligkeit_dev::backlight()
-            .expect("Failed to enumerate backlights")
+            .map_err(report)
+            .into_iter()
+            .flatten()
             .map(|r| r.map(|x| Box::new(x) as Box<dyn Device>));
         let leds = helligkeit_dev::leds()
-            .expect("Failed to enumerate leds")
+            .map_err(report)
+            .into_iter()
+            .flatten()
             .map(|r| r.map(|x| Box::new(x) as Box<dyn Device>));
         // let ddc = helligkeit_ddc::ddc()
-        //     .expect("Failed to enumerate ddc devices")
+        //     .map_err(report)
+        //     .into_iter()
+        //     .flatten()
         //     .map(|r| r.map(|x| Box::new(x) as Box<dyn Device>));
 
         let mut devices: Vec<Box<dyn Device>> = backlights
@@ -76,15 +82,20 @@ impl<'h> Helligkeit<'h> {
     fn find_device(&self) -> Vec<&Box<dyn Device>> {
         let cli::Cli { like, .. } = &self.args;
 
-        if *like {
+        if self.target.is_empty() {
+            // irrelevant devices are never picked as default
+            self.devices
+                .iter()
+                .find(|d| d.rank() < IRRELEVANT)
+                .map(|d| vec![d])
+                .unwrap_or_else(|| {
+                    die("no devices found, nothing to fall back to without a device argument")
+                })
+        } else if *like {
             self.devices
                 .iter()
                 .filter(|d| d.name().contains(&self.target))
                 .collect()
-        } else if self.target.is_empty() {
-            self.devices.first().map(|d| vec![d]).unwrap_or_else(|| {
-                die("no devices found, nothing to fall back to without a device argument")
-            })
         } else {
             self.devices
                 .iter()
@@ -109,6 +120,7 @@ impl<'h> Helligkeit<'h> {
             die(format!("device {:?} not found", self.target));
         }
 
+        let named = found.len() > 1;
         for dev in found {
             let brightness = dev.get().unwrap_or_else(|err| {
                 die(format!(
@@ -118,7 +130,12 @@ impl<'h> Helligkeit<'h> {
                 ))
             });
 
-            println!("{}", brightness)
+            // prefix with the name if -l matched more than one device
+            if named {
+                println!("{}: {}", dev.name(), brightness)
+            } else {
+                println!("{}", brightness)
+            }
         }
     }
 

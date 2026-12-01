@@ -71,10 +71,19 @@ Commands:
 
 Options:
   -l, --like     Match devices by substring instead of exact name
-  -s, --silent   disable stdout/stderr writes
   -v, --verbose
   -h, --help     Print help
   -V, --version  Print version
+```
+
+Subcommands take the device as an optional positional argument, defaulting to
+the best ranked device:
+
+```text
+helligkeit info [OPTIONS] [DEVICE]
+helligkeit get [OPTIONS] [DEVICE]
+helligkeit set [OPTIONS] <VALUE> [DEVICE]
+helligkeit list [OPTIONS]
 ```
 
 ## Project structure
