@@ -3,15 +3,14 @@
 use std::{fmt::Display, io, path::Path};
 
 pub mod edid;
-
-pub struct Edid {
-    name: String,
-}
+pub mod err;
 
 pub struct Ddc {
     dev: helligkeit_i2c::Dev,
     /// cached edid fetched at [Ddc::dev] creation time
-    edid: Edid,
+    edid: edid::Edid,
+    /// computed once from [Ddc::edid], see [edid::Edid::display_name]
+    name: String,
     /// cached max fetched at [Ddc::dev] creation time
     max: usize,
 }
@@ -30,7 +29,7 @@ impl Display for Ddc {
 
 impl Ddc {
     pub fn name(&self) -> &str {
-        &self.edid.name
+        &self.name
     }
 
     pub fn get(&self) -> std::io::Result<usize> {
