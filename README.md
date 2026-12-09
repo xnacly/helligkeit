@@ -94,6 +94,8 @@ Helligkeit is split into the following crates:
 - [ddc](./helligkeit-ddc): i2c based display data channel implementation
 - [i2c](./helligkeit-i2c): userland inter-integrated circuit implementation
 
+In [examples](./examples) there are examplary uses for both i2c and ddc usage.
+
 ## Name
 
 Helligkeit is german for brightness.

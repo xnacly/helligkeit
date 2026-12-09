@@ -1,0 +1,18 @@
+[package]
+name = "helligkeit-examples"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+helligkeit-ddc.workspace = true
+helligkeit-i2c.workspace = true
+
+[[bin]]
+name = "i2c_probe"
+path = "i2c_probe.rs"
+
+[[bin]]
+name = "ddc_probe"
+path = "ddc_probe.rs"

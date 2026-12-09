@@ -131,6 +131,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "helligkeit-examples"
+version = "0.1.0"
+dependencies = [
+ "helligkeit-ddc",
+ "helligkeit-i2c",
+]
+
+[[package]]
 name = "helligkeit-i2c"
 version = "0.1.0"
 

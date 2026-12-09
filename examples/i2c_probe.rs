@@ -14,8 +14,8 @@ macro_rules! skip {
 /// executable via:
 ///
 /// ```shell
-/// cargo build --example probe
-/// sudo ./target/debug/examples/probe | hexdump -C
+/// cargo build -p helligkeit-examples
+/// sudo ./target/debug/i2c_probe | hexdump -C
 /// ```
 ///
 /// results in:

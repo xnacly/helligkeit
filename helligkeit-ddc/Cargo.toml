@@ -11,7 +11,3 @@ keywords = ["ddc", "ddcci", "edid", "monitor", "brightness"]
 
 [dependencies]
 helligkeit-i2c.workspace = true
-
-[[example]]
-name = "probe"
-path = "../examples/probe.rs"

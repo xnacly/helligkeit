@@ -4,6 +4,7 @@ members = [
     "helligkeit",
     "helligkeit-ddc",
     "helligkeit-i2c",
+    "examples",
 ]
 
 [workspace.package]
