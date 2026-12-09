@@ -1,6 +1,12 @@
 [package]
 name = "helligkeit-i2c"
-version = "0.0.1"
-edition = "2024"
+description = "Userspace i2c via linux i2c-dev"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+categories = ["hardware-support", "os::linux-apis"]
+keywords = ["i2c", "linux", "i2c-dev"]
 
 [dependencies]

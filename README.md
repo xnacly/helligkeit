@@ -92,9 +92,7 @@ Helligkeit is split into the following crates:
 
 - [helligkeit](./helligkeit): the cli entrypoint
 - [ddc](./helligkeit-ddc): i2c based display data channel implementation
-- [dev](./helligkeit-dev): enumerating, writing and reading leds and backlights devices
 - [i2c](./helligkeit-i2c): userland inter-integrated circuit implementation
-- [shared](./helligkeit-shared): shared abstrations, types
 
 ## Name
 

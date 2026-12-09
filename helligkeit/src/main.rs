@@ -1,9 +1,12 @@
 use std::{io, process};
 
 use clap::Parser;
-use helligkeit_shared::{Device, IRRELEVANT};
+use device::{Device, IRRELEVANT};
 
 mod cli;
+mod ddc;
+mod dev;
+mod device;
 
 fn die(msg: impl std::fmt::Display) -> ! {
     eprintln!("error: {msg}");
@@ -27,12 +30,12 @@ impl<'h> Helligkeit<'h> {
             }
         };
 
-        let backlights = helligkeit_dev::backlight()
+        let backlights = dev::backlight()
             .map_err(report)
             .into_iter()
             .flatten()
             .map(|r| r.map(|x| Box::new(x) as Box<dyn Device>));
-        let leds = helligkeit_dev::leds()
+        let leds = dev::leds()
             .map_err(report)
             .into_iter()
             .flatten()
@@ -48,7 +51,7 @@ impl<'h> Helligkeit<'h> {
             // .chain(ddc)
             .filter_map(|r| r.map_err(report).ok())
             .collect();
-        devices.sort_by_cached_key(|d| helligkeit_shared::sort_key(d.as_ref()));
+        devices.sort_by_cached_key(|d| device::sort_key(d.as_ref()));
 
         if verbose {
             for d in &devices {

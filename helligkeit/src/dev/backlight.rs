@@ -5,9 +5,9 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use helligkeit_shared::{Class, Device, IRRELEVANT};
+use crate::device::{Class, Device, IRRELEVANT};
 
-use crate::util;
+use super::util;
 
 pub const BACKLIGHT: &'static str = "/sys/class/backlight";
 /// last brightness requested by userspace. `actual_brightness` returns what the hardware applied.

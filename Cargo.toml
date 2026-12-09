@@ -3,7 +3,16 @@ resolver = "3"
 members = [
     "helligkeit",
     "helligkeit-ddc",
-    "helligkeit-dev",
     "helligkeit-i2c",
-    "helligkeit-shared",
 ]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/xnacly/helligkeit"
+
+# path for local builds, version for crates.io, cargo drops path when publishing
+[workspace.dependencies]
+helligkeit-ddc = { path = "helligkeit-ddc", version = "0.1.0" }
+helligkeit-i2c = { path = "helligkeit-i2c", version = "0.1.0" }

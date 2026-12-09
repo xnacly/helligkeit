@@ -1,11 +1,16 @@
 [package]
 name = "helligkeit-ddc"
-version = "0.0.1"
-edition = "2024"
+description = "DDC/CI and EDID for controlling external monitors over i2c"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+categories = ["hardware-support", "os::linux-apis"]
+keywords = ["ddc", "ddcci", "edid", "monitor", "brightness"]
 
 [dependencies]
-helligkeit-i2c = { path = "../helligkeit-i2c" }
-helligkeit-shared = { path = "../helligkeit-shared" }
+helligkeit-i2c.workspace = true
 
 [[example]]
 name = "probe"

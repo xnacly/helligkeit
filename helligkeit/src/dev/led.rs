@@ -5,9 +5,9 @@ use std::{
     path::PathBuf,
 };
 
-use helligkeit_shared::{Class, Device, IRRELEVANT};
+use crate::device::{Class, Device, IRRELEVANT};
 
-use crate::util;
+use super::util;
 
 pub const LED: &'static str = "/sys/class/leds";
 const BRIGHTNESS: &'static str = "brightness";

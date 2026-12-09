@@ -2,7 +2,6 @@
 
 use std::{fmt::Display, io, path::Path};
 
-use helligkeit_shared::{Class, Device};
 pub mod edid;
 
 pub struct Edid {
@@ -29,24 +28,20 @@ impl Display for Ddc {
     }
 }
 
-impl Device for Ddc {
-    fn name(&self) -> &str {
+impl Ddc {
+    pub fn name(&self) -> &str {
         &self.edid.name
     }
 
-    fn class(&self) -> Class {
-        Class::Ddc
-    }
-
-    fn get(&self) -> std::io::Result<usize> {
+    pub fn get(&self) -> std::io::Result<usize> {
         todo!()
     }
 
-    fn set(&self, b: usize) -> std::io::Result<()> {
+    pub fn set(&self, b: usize) -> std::io::Result<()> {
         todo!()
     }
 
-    fn max(&self) -> io::Result<usize> {
+    pub fn max(&self) -> io::Result<usize> {
         Ok(self.max)
     }
 }
