@@ -31,9 +31,9 @@ backlight, led and i2c devices for users in `video` and leds for users in
 `input`:
 
 ```sh
-sudo install -m 644 90-helligkeit.rules /etc/udev/rules.d/
+helligkeit doctor -p | sudo tee /etc/udev/rules.d/90-helligkeit.rules
 sudo udevadm control --reload
-sudo udevadm trigger
+sudo udevadm trigger --action=add
 ```
 
 For DDC/CI support:

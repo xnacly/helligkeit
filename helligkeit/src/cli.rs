@@ -39,6 +39,14 @@ pub enum Action {
 
     /// List all controllable and supported devices
     List,
+
+    /// Health check and suggest fixes for found issues: udev setup, group setup, device
+    /// RW access,
+    Doctor {
+        /// print 90-helligkeit.rules to stdout
+        #[arg(short, long)]
+        print_rules: bool,
+    },
 }
 
 /// A brightness value, either in device units or as percentage of the devices
@@ -147,7 +155,7 @@ impl Action {
             Action::Info { device } | Action::Get { device } | Action::Set { device, .. } => {
                 device.as_deref()
             }
-            Action::List => None,
+            Action::List | Action::Doctor { .. } => None,
         }
     }
 }

@@ -3,10 +3,10 @@ use std::{fs, io};
 mod util;
 
 mod backlight;
-pub use backlight::Backlight;
+pub use backlight::{BACKLIGHT, Backlight};
 
 mod led;
-pub use led::Led;
+pub use led::{LED, Led};
 
 pub fn backlight() -> io::Result<impl Iterator<Item = Result<Backlight, io::Error>>> {
     let dir = fs::read_dir(backlight::BACKLIGHT)?;

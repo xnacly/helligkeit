@@ -1,4 +1,4 @@
-use std::{io, process};
+use std::{fs, io, path::Path, process};
 
 use clap::Parser;
 use device::{Device, IRRELEVANT};
@@ -7,6 +7,8 @@ mod cli;
 // mod ddc;
 mod dev;
 mod device;
+
+const RULES: &str = include_str!("../90-helligkeit.rules");
 
 fn die(msg: impl std::fmt::Display) -> ! {
     eprintln!("error: {msg}");
@@ -186,6 +188,157 @@ impl<'h> Helligkeit<'h> {
         }
     }
 
+    pub fn doc(self, print_rules: bool) {
+        if print_rules {
+            print!("{RULES}");
+            return;
+        }
+
+        let rules: [(&str, &dyn Fn() -> io::Result<bool>); _] = [
+            ("udev", &|| -> io::Result<bool> {
+                for dir in ["/etc/udev/rules.d", "/usr/lib/udev/rules.d"] {
+                    let path = Path::new(dir).join("90-helligkeit.rules");
+                    if let Ok(installed) = fs::read_to_string(&path) {
+                        if installed == RULES {
+                            println!("  ok   {}", path.display());
+                            return Ok(true);
+                        }
+                        println!("  fail {} differs from the embedded rules", path.display());
+                        println!(
+                            "       fix: helligkeit doctor -p | sudo tee {}",
+                            path.display()
+                        );
+                        return Ok(false);
+                    }
+
+                    if Path::new(dir).join("90-brightnessctl.rules").exists() {
+                        println!("  ok   {dir}/90-brightnessctl.rules, has no rule for /dev/i2c-*");
+                        return Ok(true);
+                    }
+                }
+
+                println!("  fail 90-helligkeit.rules not installed");
+                println!(
+                    "       fix: helligkeit doctor -p | sudo tee /etc/udev/rules.d/90-helligkeit.rules"
+                );
+                println!("            sudo udevadm trigger --action=add");
+                Ok(false)
+            }),
+            ("groups", &|| -> io::Result<bool> {
+                let user =
+                    std::env::var("USER").map_err(|e| io::Error::other(format!("$USER: {e}")))?;
+                let system_groups = fs::read_to_string("/etc/group")?;
+                let user_group_ids: Vec<_> = fs::read_to_string("/proc/self/status")?
+                    .lines()
+                    .find(|&line| line.starts_with("Groups"))
+                    .and_then(|line| line.split(":").last())
+                    .ok_or(io::Error::other("no Groups in /proc/self/status"))?
+                    .split_whitespace()
+                    .map(String::from)
+                    .collect();
+
+                let mut ok = true;
+                for name in ["video", "input"] {
+                    // name:password:id:member,member
+                    let group = system_groups
+                        .lines()
+                        .map(|l| l.split(':').collect::<Vec<_>>())
+                        .find(|g| g.first() == Some(&name));
+                    let Some([_, _, id, members]) = group.as_deref() else {
+                        println!("  fail {name}: group does not exist");
+                        ok = false;
+                        continue;
+                    };
+
+                    if user_group_ids.iter().any(|g| g == id) {
+                        println!("  ok   {name}");
+                    } else if members.split(',').any(|m| m == user) {
+                        println!("  fail {name}: {user} is in the group, but this session is not");
+                        println!("       fix: log out and back in, or `newgrp {name}`");
+                        ok = false;
+                    } else {
+                        println!("  fail {name}: {user} is not in the group");
+                        println!("       fix: sudo usermod -aG {name} {user}");
+                        ok = false;
+                    }
+                }
+
+                Ok(ok)
+            }),
+            ("backlights & leds", &|| -> io::Result<bool> {
+                let mut ok = true;
+                for d in &self.devices {
+                    let dir = match d.class() {
+                        device::Class::Backlight => dev::BACKLIGHT,
+                        device::Class::Led => dev::LED,
+                        device::Class::Ddc => continue,
+                    };
+
+                    // only open, writing to a led would drop its trigger
+                    let path = Path::new(dir).join(d.name()).join("brightness");
+                    if let Err(e) = fs::OpenOptions::new().write(true).open(&path) {
+                        println!("  fail {}: {e}", path.display());
+                        ok = false;
+                    }
+                }
+
+                if ok {
+                    println!("  ok   all {} writable", self.devices.len());
+                }
+                Ok(ok)
+            }),
+            ("i2c", &|| -> io::Result<bool> {
+                if Path::new("/sys/module/i2c_dev").exists() {
+                    println!("  ok   i2c-dev loaded");
+                    return Ok(true);
+                }
+
+                println!("  fail i2c-dev not loaded");
+                println!("       fix: sudo modprobe i2c-dev");
+                println!("            echo i2c-dev | sudo tee /etc/modules-load.d/i2c-dev.conf");
+                Ok(false)
+            }),
+            ("ddc", &|| -> io::Result<bool> {
+                let mut ok = true;
+                for path in fs::read_dir("/sys/class/drm")?
+                    .flatten()
+                    .filter_map(|f| fs::read_link(f.path().join("ddc")).ok())
+                    .filter_map(|l| l.file_name().map(|n| Path::new("/dev").join(n)))
+                {
+                    match fs::OpenOptions::new().read(true).write(true).open(&path) {
+                        Ok(_) => println!("  ok   {}", path.display()),
+                        Err(e) => {
+                            println!("  fail {}: {e}", path.display());
+                            ok = false;
+                        }
+                    }
+                }
+
+                Ok(ok)
+            }),
+        ];
+
+        let mut failed = false;
+        for (i, rule) in rules.iter().enumerate() {
+            if self.args.verbose {
+                eprintln!("running rule#{i}@{}", rule.0);
+            }
+
+            println!("{}", rule.0);
+            match rule.1() {
+                Ok(ok) => failed |= !ok,
+                Err(e) => {
+                    println!("  fail could not run check: {e}");
+                    failed = true;
+                }
+            }
+        }
+
+        if failed {
+            process::exit(1);
+        }
+    }
+
     pub fn run(self) {
         let Some(cmd) = &self.args.command else {
             self.get();
@@ -197,6 +350,7 @@ impl<'h> Helligkeit<'h> {
             cli::Action::Info { .. } => self.info(),
             cli::Action::Get { .. } => self.get(),
             cli::Action::Set { value, .. } => self.set(*value),
+            cli::Action::Doctor { print_rules } => self.doc(*print_rules),
         }
     }
 }
