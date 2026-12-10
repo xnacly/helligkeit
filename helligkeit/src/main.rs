@@ -22,7 +22,7 @@ struct Helligkeit<'h> {
 }
 
 impl<'h> Helligkeit<'h> {
-    pub fn new(args: &'h cli::Cli) -> Self {
+    fn new(args: &'h cli::Cli) -> Self {
         let verbose = args.verbose;
         let report = |err: io::Error| {
             if verbose {
@@ -108,7 +108,7 @@ impl<'h> Helligkeit<'h> {
         }
     }
 
-    pub fn info(&self) {
+    fn info(&self) {
         let found = self.find_device();
         if found.is_empty() {
             die(format!("device {:?} not found", self.target));
@@ -117,7 +117,7 @@ impl<'h> Helligkeit<'h> {
         found.iter().for_each(|d| println!("{d}"))
     }
 
-    pub fn get(&self) {
+    fn get(&self) {
         let found = self.find_device();
         if found.is_empty() {
             die(format!("device {:?} not found", self.target));
