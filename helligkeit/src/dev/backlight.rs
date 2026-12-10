@@ -16,7 +16,7 @@ pub const BACKLIGHT: &'static str = "/sys/class/backlight";
 const BRIGHTNESS: &'static str = "brightness";
 const MAX_BRIGHTNESS: &'static str = "max_brightness";
 /// one of `firmware`, `platform` or `raw`, see
-/// https://www.kernel.org/doc/html/latest/gpu/backlight.html
+/// <https://www.kernel.org/doc/html/latest/gpu/backlight.html>
 const TYPE: &'static str = "type";
 
 #[derive(Debug)]
@@ -73,7 +73,7 @@ impl Device for Backlight {
     }
 
     /// prefer firmware over platform over raw interfaces, see
-    /// https://www.kernel.org/doc/html/latest/gpu/backlight.html. Backlights
+    /// <https://www.kernel.org/doc/html/latest/gpu/backlight.html>. Backlights
     /// whose display is known to be disconnected are irrelevant
     fn rank(&self) -> u8 {
         let kind = match self.kind.as_deref() {

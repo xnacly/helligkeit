@@ -5,7 +5,7 @@ const MIN_SIZE: usize = 128;
 
 /// edid structure
 ///
-/// taken from https://github.com/torvalds/linux/blob/master/include/drm/drm_edid.h#L291
+/// taken from <https://github.com/torvalds/linux/blob/master/include/drm/drm_edid.h#L291>
 #[repr(C)]
 pub struct Edid {
     pub product_id: ProductId,

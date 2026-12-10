@@ -1,10 +1,26 @@
-//! userland inter-integrated circuit abstraction, see https://en.wikipedia.org/wiki/I2C
+//! userland inter-integrated circuit abstraction, see <https://en.wikipedia.org/wiki/I2C>
 //!
 //! headers and definitions taken from:
-//! - https://github.com/torvalds/linux/blob/master/include/uapi/linux/i2c-dev.h
-//! - https://github.com/torvalds/linux/blob/704340f1cd0dcef829eb62f5b48ae95a2ce17bdf/include/uapi/linux/i2c.h
+//! - <https://github.com/torvalds/linux/blob/master/include/uapi/linux/i2c-dev.h>
+//! - <https://github.com/torvalds/linux/blob/704340f1cd0dcef829eb62f5b48ae95a2ce17bdf/include/uapi/linux/i2c.h>
 //!
-//! - general i2c device interface guide at: https://www.kernel.org/doc/html/v5.4/i2c/dev-interface.html
+//! - general i2c device interface guide at: <https://www.kernel.org/doc/html/v5.4/i2c/dev-interface.html>
+//!
+//! ```no_run
+//! use helligkeit_i2c::Dev;
+//!
+//! // a monitors edid eeprom sits at 0x50
+//! let dev = Dev::start("/dev/i2c-15")?;
+//! let mut header = [0u8; 8];
+//!
+//! // write the offset to read from, then read from there
+//! dev.write(0x50, &[0x00])?;
+//! dev.read(0x50, &mut header)?;
+//!
+//! // same as above, but in a single transaction
+//! dev.write_read(0x50, &[0x00], &mut header)?;
+//! # Ok::<(), std::io::Error>(())
+//! ```
 
 use std::{
     fs::{File, OpenOptions},
@@ -105,7 +121,7 @@ unsafe extern "C" {
 /// Those flags are only for use with broken/nonconforming slaves, and with
 /// adapters which are known to support the specific mangling options they need.
 ///
-/// Taken verbatim from https://github.com/torvalds/linux/blob/704340f1cd0dcef829eb62f5b48ae95a2ce17bdf/include/uapi/linux/i2c.h#L74 (i2c.h@i2c_msg)
+/// Taken verbatim from <https://github.com/torvalds/linux/blob/704340f1cd0dcef829eb62f5b48ae95a2ce17bdf/include/uapi/linux/i2c.h#L74> (i2c.h@i2c_msg)
 struct I2cMsg {
     /// Slave address, either 7 or 10 bits. When this is a 10 bit address,
     /// %I2C_M_TEN must be set in flags and the adapter must support
@@ -127,7 +143,7 @@ struct I2cMsg {
 #[repr(C)]
 /// This is the structure as used in the I2C_RDWR ioctl call
 ///
-/// Taken verbatim from https://github.com/torvalds/linux/blob/704340f1cd0dcef829eb62f5b48ae95a2ce17bdf/include/uapi/linux/i2c-dev.h#L50C8-L50C27 (i2c-dev.h@i2c_rdwr_ioctl_data)
+/// Taken verbatim from <https://github.com/torvalds/linux/blob/704340f1cd0dcef829eb62f5b48ae95a2ce17bdf/include/uapi/linux/i2c-dev.h#L50C8-L50C27> (i2c-dev.h@i2c_rdwr_ioctl_data)
 struct I2cRdwrIoctlData {
     msgs: *mut I2cMsg,
     nmsgs: u32,
