@@ -120,7 +120,6 @@ version = "0.1.0"
 dependencies = [
  "clap",
  "clap_mangen",
- "helligkeit-ddc",
 ]
 
 [[package]]

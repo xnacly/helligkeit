@@ -4,7 +4,7 @@ use clap::Parser;
 use device::{Device, IRRELEVANT};
 
 mod cli;
-mod ddc;
+// mod ddc;
 mod dev;
 mod device;
 
